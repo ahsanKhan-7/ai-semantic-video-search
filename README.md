@@ -3,6 +3,27 @@
 This project allows users to upload a video and search inside it using natural language.
 The app returns relevant timestamps and plays the matching video segment.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph Index["1. Index the video, once"]
+        V(["Upload video"]) --> A["Extract audio<br/>FFmpeg"]
+        A --> W["Transcribe with timestamps<br/>faster-whisper"]
+        W --> C["Group into 30 second chunks"]
+        C --> E["Embed chunks<br/>all-MiniLM-L6-v2"]
+    end
+    subgraph Search["2. Search it, any number of times"]
+        Q(["Natural language query"]) --> QE["Embed query"]
+        QE --> S["Cosine similarity"]
+        S --> K["Add keyword bonus"]
+        K --> T["Top 3 matches"]
+        T --> R["Refine start time<br/>from original segments"]
+        R --> P(["Play the matching clip"])
+    end
+    E --> S
+```
+
 ## Features
 
 - Upload a video
